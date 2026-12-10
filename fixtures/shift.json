@@ -1,0 +1,29 @@
+{
+  "readings": [
+    {
+      "event": "零位甲",
+      "gauge": "G1",
+      "kind": "zero",
+      "counts": 100,
+      "generation": 7
+    },
+    {
+      "event": "端子乙",
+      "gauge": "G1",
+      "kind": "limit",
+      "counts": 140,
+      "generation": 7,
+      "reference": "零位甲"
+    }
+  ],
+  "install": {
+    "bench": "dock-A",
+    "shift": "day",
+    "stream": "arrival-east"
+  },
+  "reading": {
+    "bench": "dock-A",
+    "gauge": "G1",
+    "counts": 126
+  }
+}
