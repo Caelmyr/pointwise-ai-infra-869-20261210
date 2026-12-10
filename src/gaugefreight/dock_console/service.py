@@ -16,6 +16,9 @@ class Console:
             "faults": self.dock.repairs.faults,
             "ack-fault": self.dock.repairs.acknowledge,
             "fault-at": self.dock.repairs.mode_at,
+            "repair-push": self.dock.repairs.repair_push,
+            "repair-coverage": self.dock.repairs.repair_coverage,
+            "recoveries": self.dock.repairs.recoveries,
             "install": self.dock.bench.install,
             "mount": self.dock.bench.mount,
             "history": self.dock.bench.history,
@@ -41,3 +44,7 @@ class Console:
         if handler is None:
             raise UnknownOperation(action)
         return handler(body)
+
+    def restart(self):
+        """Reopen the same database, simulating a process restart."""
+        return Console(self.dock.source.journal.path)

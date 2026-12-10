@@ -1,6 +1,31 @@
 from dataclasses import dataclass
 
 from ..storage import digest, field
+from ..wire_frames.service import receive_chunk
+
+
+# A single repair segment is never larger than the largest legal frame.
+MAX_REPAIR_PART = 8192
+# Pending splice context (patches that do not yet complete a frame) is bounded.
+MAX_PENDING_PATCH_BYTES = 64 * 8192
+# A resend may extend an unterminated tail fault by at most one frame length.
+MAX_TAIL_EXTENSION = 8192
+
+
+@dataclass(frozen=True)
+class RepairPacket:
+    stream: str
+    offset: int
+    part: bytes
+
+    @classmethod
+    def parse(cls, request):
+        from ..instrument_record.contracts import integer
+
+        part = receive_chunk(request)
+        if len(part) > MAX_REPAIR_PART:
+            raise ValueError("repair segment exceeds bounded frame size")
+        return cls(field(request, "stream"), integer(request, "offset", 0, 10**12), part)
 
 
 @dataclass(frozen=True)

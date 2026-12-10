@@ -18,6 +18,12 @@ class StreamJournal:
                     PRIMARY KEY(stream, start), FOREIGN KEY(stream) REFERENCES streams(name)
                 )
             """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS stream_chunks(
+                    stream TEXT NOT NULL, start INTEGER NOT NULL, data_hex TEXT NOT NULL,
+                    PRIMARY KEY(stream, start), FOREIGN KEY(stream) REFERENCES streams(name)
+                )
+            """)
 
     @staticmethod
     def state(db, name):
@@ -47,6 +53,8 @@ class StreamJournal:
             current, frames = ingest(state.cursor, packet.part)
             state = State(packet.stream, current, False)
             records = self.save(db, state, frames)
+            db.execute("INSERT OR IGNORE INTO stream_chunks VALUES (?,?,?)",
+                       (packet.stream, packet.offset, packet.part.hex()))
             return state, records
 
     def close(self, stream):
@@ -65,6 +73,26 @@ class StreamJournal:
             state = self.state(db, stream)
             rows = db.execute("SELECT data FROM stream_events WHERE stream=? ORDER BY start", (stream,))
             return state, [json.loads(row["data"]) for row in rows]
+
+    def chunks(self, db, stream, lo=None, hi=None):
+        if lo is None:
+            rows = db.execute("SELECT start, data_hex FROM stream_chunks WHERE stream=? ORDER BY start",
+                              (stream,))
+        else:
+            rows = db.execute(
+                "SELECT start, data_hex FROM stream_chunks WHERE stream=? AND start < ? "
+                "AND start + length(data_hex)/2 > ? ORDER BY start",
+                (stream, hi, lo))
+        return [(row["start"], bytes.fromhex(row["data_hex"])) for row in rows]
+
+    def open_faults(self, db, stream):
+        rows = db.execute("SELECT data FROM stream_events WHERE stream=? AND json_extract(data, '$.fault') IS NOT NULL ORDER BY start",
+                          (stream,))
+        return [json.loads(row["data"]) for row in rows]
+
+    def replace_record(self, db, stream, record):
+        db.execute("UPDATE stream_events SET data=? WHERE stream=? AND start=?",
+                   (canonical(record.document()), stream, record.start))
 
     def inventory(self):
         with transaction(self.path) as db:

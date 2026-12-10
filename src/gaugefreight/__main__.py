@@ -6,6 +6,7 @@ from pathlib import Path
 from .dock_console.service import Console
 from .diagnostics import bench, demo, fuzz
 from .http_api import serve
+from .replay import repair_shift
 
 
 def main(argv=None):
@@ -14,6 +15,8 @@ def main(argv=None):
     subparsers = parser.add_subparsers(dest="command", required=True)
     show = subparsers.add_parser("demo", help="run the supplied operating scenario")
     show.add_argument("--scenario", default="fixtures/shift.json")
+    replay = subparsers.add_parser("replay", help="run the damaged-cassette repair handover scenario")
+    replay.add_argument("--scenario", default="fixtures/repair-shift.json")
     call = subparsers.add_parser("call", help="perform a business operation")
     call.add_argument("operation")
     call.add_argument("input", nargs="?", default="-", help="JSON path or stdin (-)")
@@ -40,6 +43,9 @@ def main(argv=None):
             if args.command == "call":
                 raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
                 result = app.call(args.operation, json.loads(raw))
+            elif args.command == "replay":
+                scenario = json.loads(Path(args.scenario).read_text(encoding="utf-8"))
+                result = repair_shift(app, scenario)
             else:
                 scenario = json.loads(Path(args.scenario).read_text(encoding="utf-8"))
                 result = demo(app, scenario)

@@ -8,6 +8,10 @@ def link(events, event):
         return None, "zero-missing"
     if origin["kind"] != "zero" or origin["gauge"] != event["gauge"]:
         return None, "wrong-reference"
+    if origin["generation"] != event["generation"]:
+        # A zero from an older installation generation can never certify
+        # a boundary belonging to the new generation cassette.
+        return None, "generation-mismatch"
     if origin["counts"] >= event["counts"]:
         return None, "collapsed-band"
     return Band(

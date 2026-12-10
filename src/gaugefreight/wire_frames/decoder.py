@@ -11,6 +11,8 @@ def encode(document):
 
 
 def decode(raw, start, stop):
+    if raw.endswith(b"\n"):
+        raw = raw[:-1]
     checksum, separator, body = raw.partition(b"\t")
     if not separator or len(checksum) != 8:
         return Frame(start, stop, None, "bad-header")

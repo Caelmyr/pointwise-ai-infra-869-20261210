@@ -1,0 +1,31 @@
+{
+  "bench": "dock-A",
+  "old_cassette": {
+    "stream": "arrival-old",
+    "shift": "day-1",
+    "readings": [
+      {"event": "零位甲", "gauge": "G1", "kind": "zero", "counts": 100, "generation": 7},
+      {"event": "端子乙", "gauge": "G1", "kind": "limit", "counts": 140, "generation": 7, "reference": "零位甲"},
+      {"event": "零位丙", "gauge": "G2", "kind": "zero", "counts": 200, "generation": 7},
+      {"event": "端子丁", "gauge": "G2", "kind": "limit", "counts": 260, "generation": 7, "reference": "零位丙"}
+    ]
+  },
+  "new_cassette": {
+    "stream": "arrival-new",
+    "shift": "day-2",
+    "readings": [
+      {"event": "零位甲", "gauge": "G1", "kind": "zero", "counts": 102, "generation": 8},
+      {"event": "端子乙", "gauge": "G1", "kind": "limit", "counts": 142, "generation": 8, "reference": "零位甲"},
+      {"event": "零位丙", "gauge": "G2", "kind": "zero", "counts": 204, "generation": 8},
+      {"event": "端子丁", "gauge": "G2", "kind": "limit", "counts": 264, "generation": 8, "reference": "零位丙"}
+    ]
+  },
+  "later_cassette": {
+    "stream": "arrival-later",
+    "shift": "day-3",
+    "readings": [
+      {"event": "零位甲", "gauge": "G1", "kind": "zero", "counts": 106, "generation": 9},
+      {"event": "端子乙", "gauge": "G1", "kind": "limit", "counts": 146, "generation": 9, "reference": "零位甲"}
+    ]
+  }
+}

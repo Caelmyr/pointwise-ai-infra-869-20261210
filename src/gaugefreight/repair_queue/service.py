@@ -2,7 +2,8 @@ from collections import Counter
 
 from ..instrument_record.contracts import integer
 from ..storage import field
-from .contracts import Fault, Flag
+from .contracts import Fault, Flag, RepairPacket
+from .reassembly import Reassembly
 from .tickets import RepairTickets
 
 
@@ -10,6 +11,7 @@ class Repairs:
     def __init__(self, path, ledger):
         self.ledger = ledger
         self.tickets = RepairTickets(path)
+        self.reassembly = Reassembly(path)
 
     def update(self, stream):
         _, rows = self.ledger.snapshot(stream)
@@ -29,6 +31,16 @@ class Repairs:
 
     def acknowledge(self, request):
         return self.tickets.ack(Flag.parse(request))
+
+    def repair_push(self, request):
+        return self.reassembly.repair(self.ledger.journal, RepairPacket.parse(request))
+
+    def repair_coverage(self, request):
+        return self.reassembly.coverage(self.ledger.journal, request)
+
+    def recoveries(self, request):
+        stream = field(request, "stream")
+        return {"stream": stream, "recoveries": self.reassembly.recovery_rows(stream)}
 
     def mode_at(self, request):
         stream = field(request, "stream")
